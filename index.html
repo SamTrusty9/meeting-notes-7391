@@ -1699,6 +1699,22 @@ footer{border-top:1px solid var(--line);padding:26px 0;text-align:center;color:v
 
     <div id="bcRoot"></div>
 
+    <style>
+      .bc-whosin{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:6px;}
+      .bc-who{border:1px solid var(--border,#262d3d);border-radius:10px;padding:10px 12px;font-size:14.5px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card-bg,#141926);}
+      .bc-who .mark{font-weight:800;}
+      .bc-who.in{border-color:rgba(231,183,64,.55);}
+      .bc-who.in .mark{color:#e7b740;}
+      .bc-who.out{color:var(--ink-dim,#9aa3b2);}
+      .bc-who.out .mark{color:var(--ink-dim,#9aa3b2);font-weight:600;font-size:12px;}
+      @media (max-width:860px){.bc-whosin{grid-template-columns:repeat(2,1fr);}}
+    </style>
+    <div style="margin-top:34px;">
+      <h3 class="bc-h3" style="font-size:26px;">Who&rsquo;s In</h3>
+      <p class="section-sub" style="margin-bottom:14px;">A name gets checked off the moment a bracket comes in. The picks themselves stay hidden until the bracket locks.</p>
+      <div id="bcWhosIn"></div>
+    </div>
+
     <div style="margin-top:34px;">
       <h3 class="bc-h3" style="font-size:26px;">Leaderboard &amp; Entries</h3>
       <p class="section-sub" style="margin-bottom:14px;">Points, champion pick and max possible score for every entrant &mdash; updated after each round once the picks lock.</p>
@@ -5854,6 +5870,29 @@ window.renderHomePresentations = function(){
   host.innerHTML = feature + divs;
 };
 setTimeout(function(){ try{ window.renderHomePresentations(); }catch(e){} }, 80);
+</script>
+<script>
+/* ===== BRACKET CHALLENGE — SUBMITTED CHECKLIST (EDIT: add a manager id each time a bracket comes in; names only, never picks) ===== */
+window.BRACKET_SUBMITTED_2026 = [];
+window.renderBracketWhosIn = function(){
+  var host = document.getElementById('bcWhosIn');
+  if(!host) return;
+  var data = null;
+  try { data = JSON.parse(document.getElementById('league-data').textContent); } catch(e) {}
+  if(!data || !data.managers) return;
+  var submitted = {};
+  (window.BRACKET_SUBMITTED_2026 || []).forEach(function(id){ submitted[id] = true; });
+  var names = data.managers.map(function(m){ return { id: m.id, name: m.name }; })
+    .sort(function(a, b){ return a.name.split(' ').slice(-1)[0].localeCompare(b.name.split(' ').slice(-1)[0]); });
+  var count = names.filter(function(n){ return submitted[n.id]; }).length;
+  host.innerHTML = '<div class="section-sub" style="margin-bottom:10px;">' + count + ' of ' + names.length + ' brackets in</div>' +
+    '<div class="bc-whosin">' + names.map(function(n){
+      return submitted[n.id]
+        ? '<div class="bc-who in"><span>' + n.name + '</span><span class="mark">\u2713 In</span></div>'
+        : '<div class="bc-who out"><span>' + n.name + '</span><span class="mark">not yet</span></div>';
+    }).join('') + '</div>';
+};
+setTimeout(function(){ try{ window.renderBracketWhosIn(); }catch(e){} }, 90);
 </script>
 </body>
 </html>
