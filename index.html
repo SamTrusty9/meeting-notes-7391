@@ -6506,5 +6506,189 @@ setTimeout(function(){ try{ window.renderLiveBracket(); }catch(e){} }, 90);
 })();
 </script>
 
+<style>
+/* ============================================================
+   MOBILE OVERHAUL v1 — Dec 23, 2026 (TEST BUILD)
+   Phone-friendly presentation pass. Everything lives inside
+   max-width media queries (plus the .mo-tscroll wrapper the
+   script below creates), so desktop rendering above 900px is
+   untouched. No data, content, features, or section order
+   changed — layout only.
+   ============================================================ */
+.mo-tscroll{max-width:100%;}
+
+@media (max-width:900px){
+  /* --- Safety net: nothing may push the page sideways --- */
+  html,body{overflow-x:clip;}
+  img{max-width:100%;}
+  .hero-logo-slot-lg img{max-width:100%;height:auto;}
+
+  /* --- Tighter page frame --- */
+  .wrap{padding:0 16px;}
+  .topbar-inner{padding:12px 16px;flex-wrap:wrap;gap:10px;}
+  main{padding:28px 0 70px;}
+  .card{padding:18px 16px;}
+  .hero{padding:44px 0 30px;margin-bottom:32px;}
+
+  /* --- Nav: compact sticky bar, chips wrap, 44px targets ---
+         (wrapping instead of horizontal scroll so the dropdown
+         menus are never clipped by a scroll container) --- */
+  nav.tabs{width:100%;flex-wrap:wrap;overflow:visible;gap:6px;justify-content:flex-start;}
+  nav.tabs button{min-height:44px;display:inline-flex;align-items:center;padding:10px 13px;}
+  nav.tabs .nav-dropdown-menu{max-width:86vw;}
+  nav.tabs .nav-dropdown:last-child .nav-dropdown-menu{left:auto;right:0;}
+  nav.tabs .nav-dropdown-menu button{min-height:44px;width:100%;}
+
+  /* --- Tables: size to real content; wide ones scroll inside
+         their container (inset shadow hints scrollability) --- */
+  .table-scroll table{min-width:0;}
+  table{font-size:12.5px;}
+  th{padding:7px 8px;font-size:10px;}
+  td{padding:8px 8px;}
+  .standings-compact table{font-size:13px;}
+  .standings-compact th{padding:8px 9px;}
+  .standings-compact td{padding:8px 9px;}
+  .table-scroll.big-table table{font-size:15.5px;min-width:0;}
+  .table-scroll.big-table th{font-size:11px;padding:10px 12px;}
+  .table-scroll.big-table td{padding:12px 12px;}
+  .table-scroll{box-shadow:inset -26px 0 26px -26px rgba(0,0,0,0.9);-webkit-overflow-scrolling:touch;}
+  .mo-tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:6px;
+    box-shadow:inset -26px 0 26px -26px rgba(0,0,0,0.9);}
+  /* Franchise Schedule tab: its container was the one table
+     holder with no scroll of its own */
+  #detailScheduleTable{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:6px;
+    box-shadow:inset -26px 0 26px -26px rgba(0,0,0,0.9);}
+  #detailScheduleTable table{min-width:520px;}
+
+  /* --- Grid min-content guards: same column counts as the
+         existing 860px pass, but columns may shrink below the
+         widest unbreakable cell (long numbers, $ amounts) --- */
+  .stat-strip{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .home-gamble-dash{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .gamble-dash{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+  .h2h-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+  .detail-stats{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .medal-legend{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .medal-cards-row{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .sched-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .menu-tile-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .profile-tab-bar{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .avatar-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .fr-stat-row{grid-template-columns:repeat(3,minmax(0,1fr));}
+
+  /* --- Hall of Fame highlight cards: two 84px photos per card
+         forced ~461px min page width; shrink photos + columns --- */
+  .hof-highlight-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .hof-highlight-photo{width:62px;height:62px;font-size:19px;}
+  .hof-highlight-value{font-size:21px;}
+  .hof-highlight-card{padding:16px 10px;}
+  .hof-modal{padding:22px 18px;}
+  .hof-modal-overlay{padding:12px;}
+
+  /* --- Divisions: keep the record line intact --- */
+  .division-member .dm-stats{white-space:nowrap;font-size:12.5px;flex-shrink:0;}
+  .division-member .dm-rank{margin-right:7px;}
+
+  /* --- Misc trims --- */
+  .player-detail-pos-tag{display:inline-block;margin-left:0;margin-top:8px;}
+  .sc-tooltip{max-width:72vw;}
+  .countdown-card{padding:20px 18px;}
+  .matchup-compact-row{flex-wrap:wrap;}
+  .lb-wrap{padding:14px;}
+  input,select,textarea{font-size:16px;} /* stops iOS focus zoom */
+}
+
+@media (max-width:640px){
+  .dp-arrow{width:40px;height:40px;}
+  .pill{padding:10px 16px;}
+  .back-link{padding:10px 0;display:inline-block;}
+  .lb-trophy{width:130px;height:130px;}
+  .pres-name{font-size:26px;}
+}
+
+@media (max-width:480px){
+  .hof-highlight-grid{grid-template-columns:1fr;}
+  .hof-highlight-photo{width:76px;height:76px;font-size:24px;}
+  .avatar-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .home-gamble-dash .gd-box .num{font-size:25px;}
+  .home-gamble-dash .gd-box{padding:18px 8px;}
+  .gamble-dash .gd-box .num{font-size:20px;}
+  .profile-tab{padding:15px 8px;font-size:15px;}
+  .detail-name{font-size:29px;}
+  .draft-order-row .do-name{font-size:20px;}
+  .draft-mega-title{font-size:clamp(38px,11vw,48px);}
+  .explore-title{font-size:clamp(36px,10vw,44px);}
+  .fr-static-stat{padding:12px 6px;}
+  .fr-static-stat .fss-val{font-size:16.5px;}
+  .countdown-card .cd-unit{min-width:56px;padding:8px 10px;}
+  .countdown-card .cd-unit .cd-num{font-size:22px;}
+  .countdown-card .cd-label-block .cd-title{font-size:20px;}
+  .motw-photo{width:80px;height:80px;font-size:25px;}
+  .rivalry-detail-avatar{width:min(280px,78vw);}
+  .pb-col{min-width:0;}
+  .profile-overview-facts{min-width:0;width:100%;}
+  .record-line .rl-label{max-width:50%;}
+}
+
+@media (max-width:420px){
+  .brand-text{font-size:16px;}
+  .brand-mark{width:34px;height:34px;font-size:14px;}
+  .topbar-inner{padding:10px 12px;}
+  .wrap{padding:0 12px;}
+  nav.tabs button{padding:10px 11px;font-size:12px;}
+  .section-sub{font-size:14px;margin-bottom:22px;}
+}
+</style>
+<script>
+/* ============================================================
+   MOBILE OVERHAUL v1 — Dec 23, 2026 (TEST BUILD)
+   Table wrapper: any <table> that is not already inside a
+   .table-scroll container gets wrapped in a .mo-tscroll div
+   so it scrolls inside its own box on narrow screens instead
+   of pushing the whole page sideways. Runs only at <=900px,
+   is idempotent, and watches for dynamically rendered views
+   (the app's init and renders run before/around this code,
+   so everything here is guarded and deferred-safe).
+   ============================================================ */
+(function(){
+  if (window.__moTableWrapV1) return;
+  window.__moTableWrapV1 = true;
+  function narrow(){
+    return window.matchMedia && window.matchMedia('(max-width: 900px)').matches;
+  }
+  function wrapTable(t){
+    try{
+      if (!t || t.nodeType !== 1 || !t.parentNode) return;
+      if (t.closest('.table-scroll,.mo-tscroll')) return;
+      if (t.closest('#detailScheduleTable')) return;
+      var w = document.createElement('div');
+      w.className = 'mo-tscroll';
+      t.parentNode.insertBefore(w, t);
+      w.appendChild(t);
+    }catch(e){}
+  }
+  function wrapAll(){
+    if (!narrow()) return;
+    try{ document.querySelectorAll('table').forEach(wrapTable); }catch(e){}
+  }
+  function start(){
+    wrapAll();
+    setTimeout(wrapAll, 400);
+    if ('MutationObserver' in window && document.body){
+      var pending = false;
+      var mo = new MutationObserver(function(){
+        if (pending) return;
+        pending = true;
+        setTimeout(function(){ pending = false; wrapAll(); }, 60);
+      });
+      mo.observe(document.body, {childList:true, subtree:true});
+    }
+    if (window.addEventListener) window.addEventListener('resize', function(){ wrapAll(); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
+
 </body>
 </html>
